@@ -48,4 +48,6 @@ export const redefinirSenha = (token, novaSenha) =>
 
 export const listarAdmins = () => api.post("/admin/listar", {});
 
-export const excluirAdmin = (id) => api.post("/admin/excluir", { id });
+// imoveis: "ficar" (passam para quem exclui) ou "excluir" (são apagados)
+export const excluirAdmin = (id, imoveis = "ficar") =>
+  api.post("/admin/excluir", { id, imoveis });

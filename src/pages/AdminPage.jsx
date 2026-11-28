@@ -27,7 +27,7 @@ import {
   listImoveis,
   updateImovel,
 } from "../services/imovelService";
-import { isAdmin, logout } from "../utils/auth";
+import { isAdmin, isPainel, logout, meuId } from "../utils/auth";
 import { useRolou } from "../utils/motion";
 import { formatarCep } from "../utils/formato";
 
@@ -90,7 +90,7 @@ function AdminPage() {
 
   // ── Carga inicial ─────────────────────────────────────────────────────
   useEffect(() => {
-    if (!isAdmin()) {
+    if (!isPainel()) {
       logout();
       navigate("/login", { replace: true });
       return;
@@ -104,11 +104,16 @@ function AdminPage() {
   const normalizarLista = (items) => items.map((p) => ({ ...p, ind: Number(p.ind) }));
 
   // Primeira página de um filtro (ou do catálogo todo, com filtro null).
+  // Admin geral vê o catálogo inteiro; corretor só os imóveis dele. A API
+  // também barra editar/excluir imóvel de outro — isto aqui é só a vista.
+  const geral = isAdmin();
+  const doDono = (f) => (geral ? f : { ...(f || {}), id_pessoa: meuId() });
+
   const carregar = async (f) => {
     try {
       setCarregando(true);
       setErroCarga(false);
-      const { items, total: t } = await listImoveis(f, 1, POR_PAGINA);
+      const { items, total: t } = await listImoveis(doDono(f), 1, POR_PAGINA);
       setProperties(normalizarLista(items));
       setTotal(typeof t === "number" ? t : items.length);
       setPagina(1);
@@ -125,7 +130,7 @@ function AdminPage() {
     if (carregandoMais) return;
     setCarregandoMais(true);
     try {
-      const { items } = await listImoveis(filtroApi, pagina + 1, POR_PAGINA);
+      const { items } = await listImoveis(doDono(filtroApi), pagina + 1, POR_PAGINA);
       setProperties((prev) => {
         const vistos = new Set(prev.map((p) => p.ind));
         return [...prev, ...normalizarLista(items).filter((p) => !vistos.has(p.ind))];
@@ -145,7 +150,7 @@ function AdminPage() {
     try {
       const [todos, br, us, pt] = await Promise.all(
         [null, { pais: "Brasil" }, { pais: "Estados Unidos" }, { pais: "Portugal" }].map((f) =>
-          listImoveis(f, 1, 1).then((r) => r.total || 0)
+          listImoveis(doDono(f), 1, 1).then((r) => r.total || 0)
         )
       );
       setTotaisPais({ todos, Brasil: br, "Estados Unidos": us, Portugal: pt });
@@ -285,16 +290,16 @@ function AdminPage() {
       <Header
         admin={true}
         adminActions={[
-          {
-            label: "Administradores",
+          ...(geral ? [{
+            label: "Equipe",
             icon: <FaUsersCog />,
             onClick: () => abrirModal("admins"),
           },
           {
-            label: "Novo admin",
+            label: "Novo corretor",
             icon: <FaUserPlus />,
             onClick: () => abrirModal("newAdmin"),
-          },
+          }] : []),
           {
             label: "Alterar senha",
             icon: <FaKey />,
@@ -329,11 +334,11 @@ function AdminPage() {
         <section className="grao relative isolate overflow-hidden bg-navy-dark text-white">
           <div className="mx-auto w-full max-w-[1320px] px-6 py-12 max-[700px]:px-4 max-[700px]:py-8">
             <Revelar as="p" className="etiqueta m-0 mb-5">
-              Painel da Bretas Imóveis
+              {geral ? "Painel da Bretas Imóveis" : "Painel do corretor"}
             </Revelar>
 
             <h1 className="display m-0 max-w-[16ch] text-[clamp(28px,3.6vw,50px)] text-white">
-              Catálogo de imóveis
+              {geral ? "Catálogo de imóveis" : "Meus imóveis"}
             </h1>
 
             <Revelar
@@ -582,8 +587,8 @@ function AdminPage() {
 
       {modalType === "admins" && (
         <Modal
-          title="Administradores"
-          description="Quem pode entrar no painel. Os imóveis de quem for excluído passam para a sua conta."
+          title="Equipe"
+          description="Quem pode entrar no painel. Ao excluir alguém, você escolhe se fica com os imóveis dele ou se eles são apagados."
           largura="max-w-[560px]"
           data={<AdminsList />}
           onClose={fecharModal}
@@ -592,7 +597,7 @@ function AdminPage() {
 
       {modalType === "newAdmin" && (
         <Modal
-          title="Novo administrador"
+          title="Novo corretor"
           largura="max-w-[520px]"
           data={<NewAdminForm onDone={fecharModal} />}
           onClose={fecharModal}

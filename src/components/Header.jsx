@@ -3,7 +3,7 @@ import { FaWhatsapp, FaInstagram, FaUserCircle } from "react-icons/fa";
 import { SiGmail } from "react-icons/si";
 import { IoMenu, IoExitOutline, IoClose } from "react-icons/io5";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { isAdmin, logout } from "../utils/auth";
+import { isPainel, logout } from "../utils/auth";
 import { useRolou } from "../utils/motion";
 
 // O valor de `pais` precisa bater com o que está salvo no banco.
@@ -45,7 +45,7 @@ export default function Header({ admin, adminActions }) {
   const rolou = useRolou(60);
 
   const activePais = location.pathname === "/" ? searchParams.get("pais") : null;
-  const adminLogado = isAdmin();
+  const adminLogado = isPainel();
 
   // Fecha o menu ao trocar de página.
   useEffect(() => setMenuAberto(false), [location.pathname, location.search]);
