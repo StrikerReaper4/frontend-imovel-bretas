@@ -116,7 +116,7 @@ export function NewAdminForm({ onDone }) {
         placeholder="Nome de quem vai usar o painel"
         setValue={(v) => setForm({ ...form, nome: v })} />
       <Input type="email" label="Email" wid="full" value={form.email}
-        placeholder="nome@bretasimoveis.cloud"
+        placeholder="nome@imoveisbretas.cloud"
         dica="Serve para entrar e para recuperar a senha."
         setValue={(v) => setForm({ ...form, email: v })} />
       <Input type="password" label="Senha" wid="full" value={form.senha}

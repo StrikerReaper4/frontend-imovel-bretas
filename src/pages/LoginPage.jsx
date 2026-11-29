@@ -127,7 +127,7 @@ function LoginPage() {
               onChange={(e) =>
                 setLoginInfos({ ...loginInfos, email: e.target.value })
               }
-              placeholder="voce@bretasimoveis.cloud"
+              placeholder="voce@imoveisbretas.cloud"
               className={CAMPO}
             />
           </label>
